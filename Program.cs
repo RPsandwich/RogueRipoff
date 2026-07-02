@@ -80,11 +80,26 @@ namespace RogueRipoff
 
             map[treasureRow, treasureCol] = '$';
 
+            // SETUP - initial enemy placement
+            int enemyRow, enemyCol;
+            do
+            {
+                enemyRow = rng.Next(0, 10);
+                enemyCol = rng.Next(0, 20);
+            } while (map[enemyRow, enemyCol] == '#'
+                     || (enemyRow == playerRow && enemyCol == playerCol)
+                     || (enemyRow == treasureRow && enemyCol == treasureCol));
 
             bool isPlaying = true;
 
             while (isPlaying)
             {
+                // Capture positions before any movement this turn (for swap detection)
+                int oldPlayerRow = playerRow;
+                int oldPlayerCol = playerCol;
+                int oldEnemyRow = enemyRow;
+                int oldEnemyCol = enemyCol;
+
                 // DRAW (runs every loop)
                 Console.Clear();
                 Console.WriteLine($"Score: {playerScore}");
@@ -95,6 +110,10 @@ namespace RogueRipoff
                         if (row == playerRow && col == playerCol)
                         {
                             Console.Write('@');
+                        }
+                        else if (row == enemyRow && col == enemyCol)
+                        {
+                            Console.Write('E');
                         }
                         else
                         {
@@ -137,43 +156,93 @@ namespace RogueRipoff
                     }
                 }
 
+                // ENEMY MOVE (chase the player, avoiding walls, moves ~50% of turns)
+                if (rng.Next(0, 5) == 0) // 50% chance to move this turn
+                {
+                    int newEnemyRow = enemyRow;
+                    int newEnemyCol = enemyCol;
+
+                    if (playerRow < enemyRow) newEnemyRow = enemyRow - 1;
+                    else if (playerRow > enemyRow) newEnemyRow = enemyRow + 1;
+
+                    if (playerCol < enemyCol) newEnemyCol = enemyCol - 1;
+                    else if (playerCol > enemyCol) newEnemyCol = enemyCol + 1;
+
+                    if (map[newEnemyRow, newEnemyCol] != '#')
+                    {
+                        enemyRow = newEnemyRow;
+                        enemyCol = newEnemyCol;
+                    }
+                    else if (map[newEnemyRow, enemyCol] != '#')
+                    {
+                        enemyRow = newEnemyRow;
+                    }
+                    else if (map[enemyRow, newEnemyCol] != '#')
+                    {
+                        enemyCol = newEnemyCol;
+                    }
+                }
+
+                // CHECK ENEMY COLLISION (including position swap)
+                bool sameCell = (playerRow == enemyRow && playerCol == enemyCol);
+                bool swapped = (playerRow == oldEnemyRow && playerCol == oldEnemyCol && enemyRow == oldPlayerRow && enemyCol == oldPlayerCol);
+
+                if (sameCell || swapped)
+                {
+                    Console.Clear();
+                    Console.WriteLine("The enemy caught you!");
+                    Console.WriteLine($"Final Score: {playerScore}");
+                    isPlaying = false;
+                }
+
+                // CHECK TREASURE COLLISION
                 if (map[playerRow, playerCol] == '$')
                 {
                     map[playerRow, playerCol] = '.';
                     playerScore++;
 
-                    // Clear old interior walls (reset everything except border back to floor)
-                    for (int row = 1; row < 9; row++)
+                    // Check win condition
+                    if (playerScore == 10) // Adjust the score needed to win as desired
                     {
-                        for (int col = 1; col < 19; col++)
-                        {
-                            map[row, col] = '.';
-                        }
+                        Console.Clear();
+                        Console.WriteLine("You win! You collected enough treasure!");
+                        Console.WriteLine($"Final Score: {playerScore}");
+                        isPlaying = false;
                     }
-
-                    // Generate new treasure position (avoid player)
-                    do
+                    else
                     {
-                        treasureRow = rng.Next(0, 10);
-                        treasureCol = rng.Next(0, 20);
-                    } while ((treasureRow == playerRow && treasureCol == playerCol) || map[treasureRow, treasureCol] == '#');
+                        // Clear old interior walls (reset everything except border back to floor)
+                        for (int row = 1; row < 9; row++)
+                        {
+                            for (int col = 1; col < 19; col++)
+                            {
+                                map[row, col] = '.';
+                            }
+                        }
 
-                    map[treasureRow, treasureCol] = '$';
-
-                    // Regenerate scattered interior walls (avoid player and treasure)
-
-                    for (int i = 0; i < numInteriorWalls; i++)
-                    {
-                        int wallRow, wallCol;
+                        // Generate new treasure position (avoid player)
                         do
                         {
-                            wallRow = rng.Next(1, 9);
-                            wallCol = rng.Next(1, 19);
-                        } while (map[wallRow, wallCol] != '.'
-                                || (wallRow == playerRow && wallCol == playerCol)
-                                || (wallRow == treasureRow && wallCol == treasureCol));
+                            treasureRow = rng.Next(0, 10);
+                            treasureCol = rng.Next(0, 20);
+                        } while ((treasureRow == playerRow && treasureCol == playerCol) || map[treasureRow, treasureCol] == '#');
 
-                        map[wallRow, wallCol] = '#';
+                        map[treasureRow, treasureCol] = '$';
+
+                        // Regenerate scattered interior walls (avoid player and treasure)
+                        for (int i = 0; i < numInteriorWalls; i++)
+                        {
+                            int wallRow, wallCol;
+                            do
+                            {
+                                wallRow = rng.Next(1, 9);
+                                wallCol = rng.Next(1, 19);
+                            } while (map[wallRow, wallCol] != '.'
+                                    || (wallRow == playerRow && wallCol == playerCol)
+                                    || (wallRow == treasureRow && wallCol == treasureCol));
+
+                            map[wallRow, wallCol] = '#';
+                        }
                     }
                 }
             }
