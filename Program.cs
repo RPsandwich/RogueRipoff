@@ -5,8 +5,9 @@ namespace RogueRipoff
     class Program
     {
         static void Main(string[] args)
-        
+
         {
+            Random rng = new Random();
             string titleScreen = @"
                 _____                          _____  _              __  __ 
                 |  __ \                        |  __ \(_)            / _|/ _|
@@ -18,16 +19,16 @@ namespace RogueRipoff
                             |___/                      |_|                  
                 ";
 
-                Console.WriteLine(titleScreen);
-                Console.WriteLine("PRESS ENTER TO START");
+            Console.WriteLine(titleScreen);
+            Console.WriteLine("PRESS ENTER TO START");
 
-                ConsoleKeyInfo startkeyInfo;
-                do
-                {
-                    startkeyInfo = Console.ReadKey();
-                } while (startkeyInfo.Key != ConsoleKey.Enter);
+            ConsoleKeyInfo startkeyInfo;
+            do
+            {
+                startkeyInfo = Console.ReadKey();
+            } while (startkeyInfo.Key != ConsoleKey.Enter);
 
-                Console.Clear();
+            Console.Clear();
 
 
             // SETUP (runs once)
@@ -51,13 +52,24 @@ namespace RogueRipoff
                     }
                 }
             }
-            
+            // Scattered interior walls
+            int numInteriorWalls = 12; // adjust to taste
+            for (int i = 0; i < numInteriorWalls; i++)
+            {
+                int wallRow, wallCol;
+                do
+                {
+                    wallRow = rng.Next(1, 9);   // avoid row 0 and row 9 (border)
+                    wallCol = rng.Next(1, 19);  // avoid col 0 and col 19 (border)
+                } while (map[wallRow, wallCol] != '.'); // only place on open floor
+
+                map[wallRow, wallCol] = '#';
+            }
+
             int playerRow = 5;
             int playerCol = 10;
             int playerScore = 0;
 
-            Random rng = new Random();
-            
             // SETUP - initial treasure placement
             int treasureRow, treasureCol;
             do
@@ -130,17 +142,41 @@ namespace RogueRipoff
                     map[playerRow, playerCol] = '.';
                     playerScore++;
 
-                // Generate new treasure position
-                do
-                {
-                    treasureRow = rng.Next(0, 10);
-                    treasureCol = rng.Next(0, 20);
-                } 
-                while ((treasureRow == playerRow && treasureCol == playerCol) || map[treasureRow, treasureCol] == '#');
+                    // Clear old interior walls (reset everything except border back to floor)
+                    for (int row = 1; row < 9; row++)
+                    {
+                        for (int col = 1; col < 19; col++)
+                        {
+                            map[row, col] = '.';
+                        }
+                    }
 
-                map[treasureRow, treasureCol] = '$';
+                    // Generate new treasure position (avoid player)
+                    do
+                    {
+                        treasureRow = rng.Next(0, 10);
+                        treasureCol = rng.Next(0, 20);
+                    } while ((treasureRow == playerRow && treasureCol == playerCol) || map[treasureRow, treasureCol] == '#');
+
+                    map[treasureRow, treasureCol] = '$';
+
+                    // Regenerate scattered interior walls (avoid player and treasure)
+
+                    for (int i = 0; i < numInteriorWalls; i++)
+                    {
+                        int wallRow, wallCol;
+                        do
+                        {
+                            wallRow = rng.Next(1, 9);
+                            wallCol = rng.Next(1, 19);
+                        } while (map[wallRow, wallCol] != '.'
+                                || (wallRow == playerRow && wallCol == playerCol)
+                                || (wallRow == treasureRow && wallCol == treasureCol));
+
+                        map[wallRow, wallCol] = '#';
+                    }
                 }
-            }        
+            }
         }
     }
 }
