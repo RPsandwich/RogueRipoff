@@ -40,14 +40,32 @@ namespace RogueRipoff
                     map[row, col] = '.';
                 }
             }
+            // Add border walls
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 20; col++)
+                {
+                    if (row == 0 || row == 9 || col == 0 || col == 19)
+                    {
+                        map[row, col] = '#';
+                    }
+                }
+            }
             
             int playerRow = 5;
             int playerCol = 10;
             int playerScore = 0;
 
             Random rng = new Random();
-            int treasureRow = rng.Next(0,10);
-            int treasureCol = rng.Next(0,20);
+            
+            // SETUP - initial treasure placement
+            int treasureRow, treasureCol;
+            do
+            {
+                treasureRow = rng.Next(0, 10);
+                treasureCol = rng.Next(0, 20);
+            } while (map[treasureRow, treasureCol] == '#');
+
             map[treasureRow, treasureCol] = '$';
 
 
@@ -80,28 +98,28 @@ namespace RogueRipoff
                 // MOVE
                 if (keyInfo.Key == ConsoleKey.W)
                 {
-                    if (playerRow > 0) // Prevent moving out of bounds
+                    if (playerRow > 0 && map[playerRow - 1, playerCol] != '#')
                     {
                         playerRow = playerRow - 1;
                     }
                 }
                 else if (keyInfo.Key == ConsoleKey.S)
                 {
-                    if (playerRow < 9) // Prevent moving out of bounds
+                    if (playerRow < 9 && map[playerRow + 1, playerCol] != '#')
                     {
                         playerRow = playerRow + 1;
                     }
                 }
                 else if (keyInfo.Key == ConsoleKey.A)
                 {
-                    if (playerCol > 0) // Prevent moving out of bounds
+                    if (playerCol > 0 && map[playerRow, playerCol - 1] != '#')
                     {
                         playerCol = playerCol - 1;
                     }
                 }
                 else if (keyInfo.Key == ConsoleKey.D)
                 {
-                    if (playerCol < 19) // Prevent moving out of bounds
+                    if (playerCol < 19 && map[playerRow, playerCol + 1] != '#')
                     {
                         playerCol = playerCol + 1;
                     }
@@ -112,16 +130,15 @@ namespace RogueRipoff
                     map[playerRow, playerCol] = '.';
                     playerScore++;
 
-                    // Generate new treasure position
-                    do
-                    {
-                        treasureRow = rng.Next(0, 10);
-                        treasureCol = rng.Next(0, 20);
-                    } 
-                    // Ensure treasure doesn't spawn on player
-                    while (treasureRow == playerRow && treasureCol == playerCol); 
+                // Generate new treasure position
+                do
+                {
+                    treasureRow = rng.Next(0, 10);
+                    treasureCol = rng.Next(0, 20);
+                } 
+                while ((treasureRow == playerRow && treasureCol == playerCol) || map[treasureRow, treasureCol] == '#');
 
-                    map[treasureRow, treasureCol] = '$';
+                map[treasureRow, treasureCol] = '$';
                 }
             }        
         }
