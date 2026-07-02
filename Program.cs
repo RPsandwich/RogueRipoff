@@ -202,10 +202,33 @@ namespace RogueRipoff
                     playerScore++;
 
                     // Check win condition
-                    if (playerScore == 10) // Adjust the score needed to win as desired
+                    if (playerScore == 10)
                     {
+                        string winScreen = @"
+                            _.--.
+                        _.-'_:-'||
+                    _.-'_.-::::'||
+               _.-:'_.-::::::'  ||
+             .'`-.-:::::::'     ||
+            /.'`;|:::::::'      ||_
+           ||   ||::::::'     _.;._'-._
+           ||   ||:::::'  _.-!oo @.!-._'-.
+           \'.  ||:::::.-!()oo @!()@.-'_.|
+            '.'-;|:.-'.&$@.& ()$%-'o.'\U||
+              `>'-.!@%()@'@_%-'_.-o _.|'||
+               ||-._'-.@.-'_.-' _.-o  |'||
+               ||=[ '-._.-\U/.-'    o |'||
+               || '-.]=|| |'|      o  |'||
+               ||      || |'|        _| ';
+               ||      || |'|    _.-'_.-'
+               |'-._   || |'|_.-'_.-'
+            jgs '-._'-.|| |' `_.-'
+                    '-.||_/.-'
+    ";
+
                         Console.Clear();
-                        Console.WriteLine("You win! You collected enough treasure!");
+                        Console.WriteLine("YOU WIN!");
+                        Console.WriteLine(winScreen);
                         Console.WriteLine($"Final Score: {playerScore}");
                         isPlaying = false;
                     }
